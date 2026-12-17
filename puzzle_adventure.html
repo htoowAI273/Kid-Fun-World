@@ -1,25 +1,220 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#f5f8ff"><title>Puzzle Adventure</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kids Jigsaw Puzzle</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#eaf5ff,#fff4e8);color:#24324a;touch-action:pan-y}header{text-align:center;padding:16px 12px 8px}h1{margin:0;font-size:clamp(24px,5vw,34px);color:#3155a4}header p{margin:5px 0;color:#64748b;font-size:14px}.toolbar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:8px}button,select{font:inherit;border:0;border-radius:14px;padding:10px 14px;background:#fff;box-shadow:0 3px 10px #23395b18;color:#29416f;font-weight:700}button.active{background:#3155a4;color:white}#status{text-align:center;font-weight:700;min-height:28px;padding:4px;color:#3155a4}main{max-width:900px;margin:auto;padding:0 12px 22px}.panel{background:#ffffffbd;border:2px solid #fff;border-radius:22px;padding:12px;margin:8px auto;box-shadow:0 8px 24px #29416f12}.panel h2{text-align:center;font-size:16px;margin:0 0 10px;color:#54709e}.board{display:grid;gap:5px;max-width:540px;margin:auto;aspect-ratio:1;background:#dce8f8;padding:7px;border-radius:16px}.slot{position:relative;min-width:0;min-height:0;border:2px dashed #9eb3d4;border-radius:9px;background:#f7faff;overflow:hidden}.slot img{width:100%;height:100%;object-fit:cover;display:block}.slot.correct{border:2px solid #4caf83;background:#e9fff3}.tray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:100px;padding:8px}.piece{width:clamp(66px,18vw,104px);aspect-ratio:1;border:3px solid white;border-radius:12px;box-shadow:0 4px 10px #24324a20;overflow:hidden;touch-action:none;user-select:none;cursor:grab;background:#fff;position:relative}.piece img{width:100%;height:100%;object-fit:cover;pointer-events:none}.piece.dragging{opacity:.45;transform:scale(.96)}.piece.placed{display:none}.slot.highlight{outline:4px solid #ffbd4a;outline-offset:-4px}.win{font-size:22px;text-align:center;padding:10px;color:#18865a;font-weight:800}.small{text-align:center;font-size:12px;color:#718096;margin:6px 0 0}.actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.ghost{position:fixed;z-index:99;pointer-events:none;width:90px;height:90px;border:3px solid white;border-radius:12px;box-shadow:0 8px 24px #0003;object-fit:cover;transform:translate(-50%,-50%)}
-</style></head>
-<body><header><h1>🧩 Puzzle Adventure</h1><p>Put the picture pieces in the right places!</p></header>
-<div class="toolbar"><button class="active" data-scene="dino">🦕 Dino</button><button data-scene="animals">🐯 Animals</button><button data-scene="space">🚀 Space</button></div>
-<div class="toolbar"><button class="active" data-level="2">Easy · 2×2</button><button data-level="3">Medium · 3×3</button><button data-level="4">Hard · 4×4</button></div>
-<div id="status">Drag each piece into the matching space ⭐</div>
-<main><section class="panel"><h2>🖼️ Complete the picture</h2><div id="board" class="board"></div></section><section class="panel"><h2>🧩 Puzzle pieces — drag them up</h2><div id="tray" class="tray"></div><p class="small">You can also tap a piece, then tap its matching space.</p></section><div class="actions"><button id="shuffle">🔄 Restart</button><button id="next">🎲 New picture</button></div><div id="win"></div></main>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#dff7ff,#fff0d9);
+  text-align:center;
+  color:#24405b;
+}
+header { padding:20px 10px 5px; }
+h1 { color:#ff8b35; font-size:30px; }
+.container {
+  max-width:650px;
+  margin:auto;
+  padding:12px;
+}
+.panel {
+  background:white;
+  border-radius:20px;
+  padding:15px;
+  box-shadow:0 4px 12px #0001;
+  margin-bottom:15px;
+}
+button {
+  border:0;
+  border-radius:12px;
+  padding:12px 18px;
+  margin:5px;
+  background:#ffae42;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+}
+button:active { transform:scale(.95); }
+button.active { background:#36b879; }
+.reference {
+  width:150px;
+  height:150px;
+  object-fit:cover;
+  border-radius:12px;
+  border:4px solid #ffcf70;
+}
+.game {
+  display:grid;
+  grid-template-columns:repeat(var(--n),1fr);
+  gap:4px;
+  max-width:420px;
+  aspect-ratio:1;
+  margin:15px auto;
+  background:#ddd;
+  padding:4px;
+  border-radius:12px;
+}
+.piece {
+  background-image:url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=800");
+  background-size:var(--bgsize);
+  background-position:var(--pos);
+  border:2px solid white;
+  border-radius:5px;
+  min-width:0;
+  min-height:0;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.piece.selected {
+  outline:5px solid #ff9c28;
+  transform:scale(.94);
+}
+#message {
+  font-size:22px;
+  font-weight:bold;
+  color:#27a76b;
+  min-height:35px;
+}
+.instructions { color:#60758b; font-size:14px; }
+</style>
+</head>
+
+<body>
+<header>
+<h1>🧩 Kids Puzzle World</h1>
+<p>Look at the picture and complete the puzzle!</p>
+</header>
+
+<div class="container">
+<div class="panel">
+<h3>🌟 Sample Picture</h3>
+<img class="reference"
+src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=400"
+alt="Mountain landscape">
+<p class="instructions">Look carefully at this picture!</p>
+</div>
+
+<div class="panel">
+<h3>Choose Difficulty</h3>
+<button onclick="startGame(2)" id="b2">2 × 2</button>
+<button onclick="startGame(3)" id="b3" class="active">3 × 3</button>
+<button onclick="startGame(4)" id="b4">4 × 4</button>
+</div>
+
+<div class="panel">
+<h3>🎮 Complete the Picture</h3>
+<p class="instructions">Tap one piece, then tap another piece to swap them.</p>
+<div class="game" id="game"></div>
+<div id="message"></div>
+<button onclick="startGame(level)">🔄 New Game</button>
+</div>
+</div>
+
 <script>
-const scenes={
- dino:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8bdcff"/><stop offset="1" stop-color="#e7fbff"/></linearGradient></defs><rect width="600" height="600" fill="url(#sky)"/><circle cx="490" cy="95" r="55" fill="#ffe16b"/><path d="M0 410 Q150 340 300 410 T600 400 V600 H0" fill="#8bd78b"/><path d="M0 480 Q170 420 330 485 T600 470 V600 H0" fill="#54bd78"/><g fill="#fff"><ellipse cx="110" cy="115" rx="55" ry="20"/><ellipse cx="150" cy="105" rx="35" ry="24"/><ellipse cx="360" cy="160" rx="48" ry="18"/></g><g transform="translate(90 150)"><path d="M90 280 Q25 250 10 300 Q55 330 120 305" fill="#35a96b" stroke="#176b55" stroke-width="9"/><ellipse cx="245" cy="270" rx="155" ry="115" fill="#50c985" stroke="#176b55" stroke-width="10"/><path d="M300 210 Q310 95 395 95 Q455 95 450 160 Q440 220 365 220 L340 285" fill="#50c985" stroke="#176b55" stroke-width="10"/><path d="M370 100 Q330 40 365 10 Q405 40 405 95 M420 105 Q430 45 475 35 Q490 90 450 125" fill="#50c985" stroke="#176b55" stroke-width="9"/><circle cx="405" cy="142" r="12" fill="#173d52"/><path d="M420 180 Q450 195 470 175" fill="none" stroke="#173d52" stroke-width="8" stroke-linecap="round"/><path d="M160 340 L145 390 L205 390 L225 350 M300 350 L310 395 L370 395 L365 325" fill="#35a96b" stroke="#176b55" stroke-width="10" stroke-linejoin="round"/><g fill="#ffdb65"><path d="M170 180 l20 -38 20 38z"/><path d="M220 155 l20 -38 20 38z"/><path d="M270 160 l20 -38 20 38z"/></g></g><g fill="#ff9b9b"><circle cx="75" cy="370" r="18"/><circle cx="525" cy="330" r="15"/></g><text x="300" y="555" text-anchor="middle" font-size="34" font-weight="bold" fill="#176b55">DINO WORLD</text></svg>`,
- animals:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#c9f2ff"/><circle cx="500" cy="90" r="48" fill="#ffdf67"/><path d="M0 370 Q140 300 300 370 T600 350 V600 H0" fill="#8cdb91"/><path d="M0 470 Q180 390 360 470 T600 450 V600 H0" fill="#54bd78"/><g transform="translate(65 145)"><ellipse cx="235" cy="290" rx="150" ry="120" fill="#f6b83e" stroke="#a75b26" stroke-width="10"/><circle cx="235" cy="165" r="112" fill="#f6b83e" stroke="#a75b26" stroke-width="10"/><path d="M145 90 L125 10 L205 60 M275 60 L350 10 L325 105" fill="#f6b83e" stroke="#a75b26" stroke-width="10"/><path d="M145 190 Q235 270 325 190" fill="#fff" stroke="#a75b26" stroke-width="8"/><circle cx="195" cy="145" r="13" fill="#26384b"/><circle cx="275" cy="145" r="13" fill="#26384b"/><ellipse cx="235" cy="190" rx="24" ry="17" fill="#26384b"/><path d="M210 220 Q235 245 260 220" fill="none" stroke="#26384b" stroke-width="7" stroke-linecap="round"/><path d="M120 300 Q40 275 30 340 Q80 390 145 355" fill="#f6b83e" stroke="#a75b26" stroke-width="9"/><path d="M160 385 L145 435 M290 385 L305 435" stroke="#a75b26" stroke-width="18" stroke-linecap="round"/></g><g fill="#fff"><ellipse cx="100" cy="90" rx="45" ry="17"/><ellipse cx="135" cy="85" rx="30" ry="20"/></g><text x="300" y="555" text-anchor="middle" font-size="34" font-weight="bold" fill="#24664d">ANIMAL FRIENDS</text></svg>`,
- space:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#202b67"/><g fill="#fff"><circle cx="70" cy="80" r="5"/><circle cx="160" cy="130" r="4"/><circle cx="510" cy="170" r="5"/><circle cx="430" cy="65" r="4"/><circle cx="90" cy="300" r="4"/><circle cx="530" cy="390" r="4"/><circle cx="350" cy="110" r="3"/><circle cx="250" cy="470" r="5"/></g><circle cx="100" cy="170" r="48" fill="#ffcb67"/><path d="M65 170 Q100 120 140 170 Q100 220 65 170" fill="#ef8f54"/><circle cx="480" cy="100" r="45" fill="#a68aff"/><g transform="translate(110 120) rotate(-15 190 190)"><path d="M190 30 Q280 135 250 330 L190 390 L130 330 Q100 135 190 30" fill="#f4f7ff" stroke="#8da8ff" stroke-width="10"/><path d="M130 270 L55 345 L135 330 M250 270 L325 345 L245 330" fill="#ff8b66" stroke="#d85c55" stroke-width="9"/><circle cx="190" cy="215" r="54" fill="#58c9e8" stroke="#385b9e" stroke-width="12"/><path d="M160 390 L190 455 L220 390" fill="#ffb94e"/><path d="M175 405 L190 485 L205 405" fill="#ff704d"/></g><text x="300" y="555" text-anchor="middle" font-size="34" font-weight="bold" fill="#fff">SPACE EXPLORER</text></svg>`};
-let scene='dino',level=2,tiles=[],selected=null,done=0;const board=document.getElementById('board'),tray=document.getElementById('tray'),status=document.getElementById('status'),win=document.getElementById('win');
-function make(){done=0;selected=null;win.innerHTML='';status.textContent='Drag each piece into the matching space ⭐';const n=level;board.style.gridTemplateColumns=`repeat(${n},1fr)`;board.innerHTML='';tray.innerHTML='';let order=[...Array(n*n).keys()];for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}tiles=[];const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(scenes[scene]);for(let i=0;i<n*n;i++){let slot=document.createElement('div');slot.className='slot';slot.dataset.index=i;slot.addEventListener('pointerup',()=>{if(selected!==null)place(selected,i)});board.append(slot)}for(let idx of order){let r=Math.floor(idx/n),c=idx%n;let p=document.createElement('div');p.className='piece';p.dataset.index=idx;let im=document.createElement('img');im.src=url;im.draggable=false;im.style.width=(n*100)+'%';im.style.height=(n*100)+'%';im.style.maxWidth='none';im.style.maxHeight='none';im.style.objectFit='fill';im.style.position='absolute';im.style.left=(-c*100)+'%';im.style.top=(-r*100)+'%';p.style.position='relative';p.append(im);p.addEventListener('pointerdown',e=>startDrag(e,idx,p));p.addEventListener('click',()=>{selected=idx;status.textContent=`Piece ${idx+1} selected — tap its matching space`;});tray.append(p);tiles[idx]=p}}
-function place(idx,slotIdx){if(idx!==slotIdx)return;let slot=board.children[slotIdx],p=tiles[idx];if(slot.classList.contains('correct'))return;let im=document.createElement('img');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(scenes[scene]);im.style.width='100%';im.style.height='100%';im.style.objectFit='cover';im.style.objectPosition=`${(idx%level)/(level-1||1)*100}% ${Math.floor(idx/level)/(level-1||1)*100}%`; // use precise crop below
-im.style.objectFit='fill';im.style.width=(level*100)+'%';im.style.height=(level*100)+'%';im.style.maxWidth='none';im.style.position='absolute';im.style.left=(-(idx%level)*100)+'%';im.style.top=(-Math.floor(idx/level)*100)+'%';slot.style.position='relative';slot.append(im);slot.classList.add('correct');p.classList.add('placed');selected=null;done++;status.textContent='Great job! ⭐';if(done===level*level){win.innerHTML='🎉 Amazing! You completed the puzzle! 🏆';status.textContent='You are a Puzzle Champion!'}}
-let drag=null;function startDrag(e,idx,p){e.preventDefault();selected=idx;const ghost=document.createElement('img');ghost.src=p.querySelector('img').src;ghost.className='ghost';ghost.style.objectPosition='center';document.body.append(ghost);drag={idx,ghost};moveGhost(e);p.classList.add('dragging');function move(ev){moveGhost(ev)}function end(ev){document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',end);p.classList.remove('dragging');let el=document.elementFromPoint(ev.clientX,ev.clientY);let slot=el?.closest('.slot');if(slot)place(idx,+slot.dataset.index);ghost.remove();drag=null}document.addEventListener('pointermove',move);document.addEventListener('pointerup',end,{once:true})}function moveGhost(e){if(drag){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px'}}
-document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{scene=b.dataset.scene;document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('active',x===b));make()});document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=+b.dataset.level;document.querySelectorAll('[data-level]').forEach(x=>x.classList.toggle('active',x===b));make()});document.getElementById('shuffle').onclick=make;document.getElementById('next').onclick=()=>{let a=Object.keys(scenes);scene=a[(a.indexOf(scene)+1)%a.length];document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('active',x.dataset.scene===scene));make()};make();
-</script></body></html>
+const game = document.getElementById("game");
+const message = document.getElementById("message");
+
+let level = 3;
+let pieces = [];
+let selected = null;
+
+function shuffle(array) {
+  for(let i=array.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [array[i],array[j]]=[array[j],array[i]];
+  }
+  return array;
+}
+
+function startGame(n) {
+  level=n;
+  selected=null;
+  message.textContent="";
+  game.innerHTML="";
+  game.style.setProperty("--n",n);
+
+  document.querySelectorAll("button[id^='b']")
+    .forEach(b=>b.classList.remove("active"));
+  document.getElementById("b"+n).classList.add("active");
+
+  pieces=shuffle(Array.from({length:n*n},(_,i)=>i));
+
+  pieces.forEach((value,index)=>{
+    const piece=document.createElement("div");
+    piece.className="piece";
+    piece.dataset.value=value;
+
+    const row=Math.floor(value/n);
+    const col=value%n;
+
+    piece.style.setProperty("--bgsize",`${n*100}% ${n*100}%`);
+    piece.style.setProperty("--pos",
+      `${n===1?0:col/(n-1)*100}% ${n===1?0:row/(n-1)*100}%`
+    );
+
+    piece.addEventListener("click",()=>selectPiece(index));
+    game.appendChild(piece);
+  });
+}
+
+function selectPiece(index) {
+  if(message.textContent) return;
+
+  const children=[...game.children];
+
+  if(selected===null) {
+    selected=index;
+    children[index].classList.add("selected");
+    return;
+  }
+
+  if(selected===index) {
+    children[index].classList.remove("selected");
+    selected=null;
+    return;
+  }
+
+  [pieces[selected],pieces[index]]=
+  [pieces[index],pieces[selected]];
+
+  selected=null;
+  renderPieces();
+  checkWin();
+}
+
+function renderPieces() {
+  const children=[...game.children];
+
+  children.forEach((piece,index)=>{
+    piece.dataset.value=pieces[index];
+
+    const value=pieces[index];
+    const row=Math.floor(value/level);
+    const col=value%level;
+
+    piece.style.setProperty("--pos",
+      `${col/(level-1)*100}% ${row/(level-1)*100}%`
+    );
+    piece.classList.remove("selected");
+  });
+}
+
+function checkWin() {
+  const win=pieces.every((value,index)=>value===index);
+
+  if(win) {
+    message.textContent="🎉 Amazing! You Win! 🏆";
+    setTimeout(()=>{
+      alert("Congratulations! You completed the puzzle!");
+    },200);
+  }
+}
+
+startGame(3);
+</script>
+</body>
+</html>
