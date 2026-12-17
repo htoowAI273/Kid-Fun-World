@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Match - Kids Fun World</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:15px;text-align:center;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#fff0d5,#dff5ff);
+ color:#333;min-height:100vh
+}
+h1{color:#6c63ff;font-size:30px}
+p{font-size:18px}
+button{
+ border:0;border-radius:16px;padding:15px 22px;
+ font-size:20px;font-weight:bold;margin:7px;
+ background:#ffca55;color:#493400;cursor:pointer
+}
+button:disabled{opacity:.65}
+.level button{width:85%;max-width:300px}
+#board{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:12px;max-width:460px;margin:20px auto
+}
+#board.hard{grid-template-columns:repeat(4,1fr)}
+.card{
+ aspect-ratio:1;border-radius:18px;
+ background:#7770ed;color:white;
+ font-size:clamp(32px,9vw,55px);
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 4px 7px #0002;
+ padding:0
+}
+.card.open{background:white}
+.card.matched{background:#9be8ad;opacity:.8}
+#stats{font-size:20px;font-weight:bold}
+#message{font-size:23px;font-weight:bold;min-height:35px}
+#game{display:none}
+#done{display:none}
+</style>
+</head>
+<body>
+
+<h1>🧠 Memory Match</h1>
+<p>Find the matching pictures!</p>
+
+<div id="home" class="level">
+ <h2>Choose Your Level</h2>
+ <button onclick="startGame(3)">🐣 Little Explorer<br>3 Pairs</button>
+ <br>
+ <button onclick="startGame(6)">🚀 Big Explorer<br>6 Pairs</button>
+ <br>
+ <button onclick="goHome()">🏠 Main Menu</button>
+</div>
+
+<div id="game">
+ <div id="stats">
+  ⭐ Moves: <span id="moves">0</span>
+  <br>
+  ❤️ Pairs: <span id="pairs">0</span>
+ </div>
+ <div id="board"></div>
+ <div id="message">Find two matching pictures!</div>
+ <button onclick="startGame(currentLevel)">🔄 Restart</button>
+ <button onclick="goHome()">🏠 Home</button>
+</div>
+
+<div id="done">
+ <div style="font-size:80px">🏆</div>
+ <h2>Fantastic! You did it!</h2>
+ <p id="result"></p>
+ <button onclick="startGame(currentLevel)">Play Again</button>
+ <button onclick="goHome()">Home</button>
+</div>
+
+<script>
+const pictures=["🐶","🐱","🐸","🦁","🐵","🐼",
+                "🐰","🦊","🐯","🐮","🐷","🐘"];
+
+let currentLevel=3;
+let first=null;
+let second=null;
+let locked=false;
+let moves=0;
+let matched=0;
+let cards=[];
+
+function startGame(level){
+ currentLevel=level;
+ first=null;second=null;locked=false;
+ moves=0;matched=0;
+
+ document.getElementById("home").style.display="none";
+ document.getElementById("done").style.display="none";
+ document.getElementById("game").style.display="block";
+
+ document.getElementById("moves").textContent="0";
+ document.getElementById("pairs").textContent="0";
+ document.getElementById("message").textContent="Find two matching pictures!";
+
+ let chosen=pictures.slice(0,level);
+ cards=[...chosen,...chosen].sort(()=>Math.random()-.5);
+
+ let board=document.getElementById("board");
+ board.innerHTML="";
+ board.className=level===6?"hard":"";
+
+ cards.forEach((emoji,index)=>{
+  let btn=document.createElement("button");
+  btn.className="card";
+  btn.textContent="❓";
+  btn.dataset.value=emoji;
+  btn.dataset.index=index;
+  btn.setAttribute("aria-label","Hidden card");
+
+  btn.onclick=()=>flip(btn);
+  board.appendChild(btn);
+ });
+}
+
+function flip(btn){
+ if(locked || btn.classList.contains("open") ||
+    btn.classList.contains("matched")) return;
+
+ btn.classList.add("open");
+ btn.textContent=btn.dataset.value;
+ btn.setAttribute("aria-label",btn.dataset.value);
+
+ if(!first){
+  first=btn;
+  return;
+ }
+
+ second=btn;
+ moves++;
+ document.getElementById("moves").textContent=moves;
+
+ if(first.dataset.value===second.dataset.value){
+  first.classList.add("matched");
+  second.classList.add("matched");
+  matched++;
+
+  document.getElementById("pairs").textContent=matched;
+  document.getElementById("message").textContent="🎉 Great job!";
+
+  first=null;second=null;
+
+  if(matched===currentLevel){
+   setTimeout(finishGame,700);
+  }
+ }else{
+  locked=true;
+  document.getElementById("message").textContent="😊 Try again!";
+
+  setTimeout(()=>{
+   first.classList.remove("open");
+   second.classList.remove("open");
+   first.textContent="❓";
+   second.textContent="❓";
+   first=null;second=null;locked=false;
+   document.getElementById("message").textContent="Find two matching pictures!";
+  },1000);
+ }
+}
+
+function finishGame(){
+ document.getElementById("game").style.display="none";
+ document.getElementById("done").style.display="block";
+ document.getElementById("result").textContent=
+  "You found all "+currentLevel+" pairs in "+moves+" moves! ⭐";
+}
+
+function goHome(){
+ document.getElementById("game").style.display="none";
+ document.getElementById("done").style.display="none";
+ document.getElementById("home").style.display="block";
+}
+</script>
+</body>
+</html>
