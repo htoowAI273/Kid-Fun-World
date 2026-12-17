@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kids Jigsaw Puzzle World</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#e0f7ff,#fff1dc);
+ color:#30445b;
+ text-align:center;
+}
+header{padding:16px 10px 5px}
+h1{color:#ff8b35;font-size:28px;margin:8px}
+p{margin:8px}
+.container{max-width:850px;margin:auto;padding:12px}
+.panel{
+ background:white;
+ padding:15px;
+ margin:12px 0;
+ border-radius:20px;
+ box-shadow:0 4px 14px #0001;
+}
+button{
+ border:0;
+ border-radius:12px;
+ padding:11px 15px;
+ margin:4px;
+ background:#ffad42;
+ color:white;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button.active{background:#29ae78}
+button:active{transform:scale(.96)}
+.gallery{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+}
+.photo{
+ border:3px solid transparent;
+ border-radius:12px;
+ overflow:hidden;
+ background:#f3f7fa;
+ cursor:pointer;
+ padding:0;
+ color:#344;
+}
+.photo img{
+ width:100%;
+ aspect-ratio:1;
+ object-fit:cover;
+ display:block;
+}
+.photo span{
+ display:block;
+ padding:8px 2px;
+ font-size:13px;
+}
+.photo.active{border-color:#ff9b30}
+.preview{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:15px;
+ flex-wrap:wrap;
+}
+.preview img{
+ width:min(190px,45%);
+ aspect-ratio:1;
+ object-fit:cover;
+ border:4px solid #ffc65c;
+ border-radius:15px;
+}
+.game{
+ display:grid;
+ grid-template-columns:repeat(var(--n),1fr);
+ gap:3px;
+ width:min(100%,450px);
+ aspect-ratio:1;
+ margin:15px auto;
+ padding:4px;
+ background:#dce5ed;
+ border-radius:12px;
+}
+.tile{
+ min-width:0;
+ min-height:0;
+ background-repeat:no-repeat;
+ border:2px solid white;
+ border-radius:5px;
+ cursor:pointer;
+ touch-action:manipulation;
+}
+.tile.selected{
+ outline:4px solid #ff8b24;
+ z-index:2;
+}
+#message{
+ min-height:35px;
+ font-size:21px;
+ color:#20a66b;
+ font-weight:bold;
+}
+.small{font-size:13px;color:#77899b}
+@media(max-width:480px){
+ .gallery{grid-template-columns:repeat(2,1fr)}
+ h1{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+<header>
+<h1>🧩 Kids Jigsaw Puzzle World</h1>
+<p>Choose a picture and complete the puzzle! 🌟</p>
+</header>
+
+<div class="container">
+
+<div class="panel">
+<h2>🖼️ Choose Your Picture</h2>
+<div class="gallery" id="gallery"></div>
+</div>
+
+<div class="panel">
+<h2>👀 Sample Picture</h2>
+<div class="preview">
+<img id="sample" alt="Sample picture">
+<div>
+<h3 id="pictureName">Choose a picture</h3>
+<p class="small">Look carefully before playing!</p>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>🎮 Choose Difficulty</h2>
+<button onclick="startGame(2)">2 × 2</button>
+<button class="active" onclick="startGame(3)">3 × 3</button>
+<button onclick="startGame(4)">4 × 4</button>
+<button onclick="startGame(5)">5 × 5</button>
+</div>
+
+<div class="panel">
+<h2>🧩 Your Puzzle</h2>
+<p class="small">Tap one piece, then tap another piece to swap them.</p>
+<div class="game" id="game"></div>
+<div id="message"></div>
+<button onclick="startGame(level)">🔄 Shuffle Again</button>
+</div>
+
+</div>
+
+<script>
+const pictures=[
+{
+ name:"Cute Puppy 🐶",category:"Animals",
+ url:"https://images.unsplash.com/photo-1552053831-71594a27632d?w=800"
+},
+{
+ name:"Beautiful Cat 🐱",category:"Animals",
+ url:"https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=800"
+},
+{
+ name:"Elephant 🐘",category:"Animals",
+ url:"https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=800"
+},
+{
+ name:"Lion 🦁",category:"Animals",
+ url:"https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=800"
+},
+{
+ name:"Colorful Parrot 🦜",category:"Animals",
+ url:"https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=800"
+},
+{
+ name:"Horse 🐴",category:"Animals",
+ url:"https://images.unsplash.com/photo-1534307678636-3d2f1f8d8e9e?w=800"
+},
+{
+ name:"Sports Car 🏎️",category:"Vehicles",
+ url:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800"
+},
+{
+ name:"Yellow Car 🚕",category:"Vehicles",
+ url:"https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=800"
+},
+{
+ name:"Airplane ✈️",category:"Vehicles",
+ url:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800"
+},
+{
+ name:"Train 🚂",category:"Vehicles",
+ url:"https://images.unsplash.com/photo-1474487548417-781cb71495f3?w=800"
+},
+{
+ name:"Beautiful Mountain 🏔️",category:"Nature",
+ url:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800"
+},
+{
+ name:"Waterfall 🌊",category:"Nature",
+ url:"https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=800"
+},
+{
+ name:"Ocean 🏝️",category:"Nature",
+ url:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800"
+},
+{
+ name:"Forest 🌳",category:"Nature",
+ url:"https://images.unsplash.com/photo-1448375240586-882707db888b?w=800"
+},
+{
+ name:"Dinosaur 🦕",category:"Adventure",
+ url:"https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=800"
+},
+{
+ name:"Space 🚀",category:"Adventure",
+ url:"https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=800"
+}
+];
+
+let selectedPicture=0;
+let level=3;
+let pieces=[];
+let selected=null;
+
+const gallery=document.getElementById("gallery");
+const sample=document.getElementById("sample");
+const game=document.getElementById("game");
+const message=document.getElementById("message");
+
+function showGallery(){
+ gallery.innerHTML="";
+ pictures.forEach((pic,i)=>{
+  const btn=document.createElement("button");
+  btn.className="photo";
+  if(i===selectedPicture)btn.classList.add("active");
+
+  const img=document.createElement("img");
+  img.src=pic.url;
+  img.alt=pic.name;
+
+  const name=document.createElement("span");
+  name.textContent=pic.name;
+
+  btn.append(img,name);
+  btn.onclick=()=>choosePicture(i);
+  gallery.appendChild(btn);
+ });
+}
+
+function choosePicture(i){
+ selectedPicture=i;
+ sample.src=pictures[i].url;
+ document.getElementById("pictureName").textContent=pictures[i].name;
+ showGallery();
+ startGame(level);
+}
+
+function shuffle(arr){
+ for(let i=arr.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [arr[i],arr[j]]=[arr[j],arr[i]];
+ }
+ return arr;
+}
+
+function startGame(n){
+ level=n;
+ selected=null;
+ message.textContent="";
+ game.innerHTML="";
+ game.style.setProperty("--n",n);
+
+ pieces=Array.from({length:n*n},(_,i)=>i);
+ shuffle(pieces);
+
+ // Ensure the puzzle starts scrambled
+ if(pieces.every((v,i)=>v===i)){
+  [pieces[0],pieces[1]]=[pieces[1],pieces[0]];
+ }
+
+ render();
+}
+
+function render(){
+ game.innerHTML="";
+ const n=level;
+ const url=pictures[selectedPicture].url;
+
+ pieces.forEach((value,index)=>{
+  const tile=document.createElement("div");
+  tile.className="tile";
+  const row=Math.floor(value/n);
+  const col=value%n;
+
+  tile.style.backgroundImage=`url("${url}")`;
+  tile.style.backgroundSize=`${n*100}% ${n*100}%`;
+  tile.style.backgroundPosition=
+   `${col/(n-1)*100}% ${row/(n-1)*100}%`;
+
+  tile.onclick=()=>selectTile(index);
+  game.appendChild(tile);
+ });
+}
+
+function selectTile(index){
+ if(message.textContent.includes("Amazing"))return;
+
+ const tiles=[...game.children];
+
+ if(selected===null){
+  selected=index;
+  tiles[index].classList.add("selected");
+  return;
+ }
+
+ if(selected===index){
+  selected=null;
+  tiles[index].classList.remove("selected");
+  return;
+ }
+
+ [pieces[selected],pieces[index]]=
+ [pieces[index],pieces[selected]];
+
+ selected=null;
+ render();
+ checkWin();
+}
+
+function checkWin(){
+ if(pieces.every((v,i)=>v===i)){
+  message.textContent="🎉 Amazing! You Win! 🏆";
+  setTimeout(()=>{
+   alert("🌟 Congratulations! You completed the puzzle!");
+  },200);
+ }
+}
+
+sample.src=pictures[0].url;
+document.getElementById("pictureName").textContent=pictures[0].name;
+showGallery();
+startGame(3);
+</script>
+</body>
+</html>
