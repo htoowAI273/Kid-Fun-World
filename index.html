@@ -3,176 +3,259 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#6c63ff">
-<title>Kids Fun World</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kids Art Studio</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#fff1c9,#dff5ff);text-align:center;color:#333;min-height:100vh}
-header{background:#6c63ff;color:white;padding:25px 12px;border-radius:0 0 28px 28px}
-h1{margin:0;font-size:32px}
-header p{margin:8px}
-main{max-width:650px;margin:auto;padding:20px}
-.card{background:white;border-radius:25px;padding:24px;margin:18px 0;box-shadow:0 5px 15px #0001}
-button{border:0;border-radius:18px;padding:17px 22px;font-size:21px;font-weight:bold;cursor:pointer;margin:7px;background:#ffca55;color:#493400}
-button:active{transform:scale(.96)}
-.gamebtn{width:100%;font-size:25px;padding:24px}
-.blue{background:#72d5ff;color:#12445b}
-.pink{background:#ff9fca;color:#6b2144}
-.green{background:#8ce6a1;color:#15552a}
-.big{font-size:65px;margin:15px}
-.question{font-size:42px;font-weight:bold;margin:20px}
-.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.answers button{font-size:32px;min-height:80px;background:#b8e8ff}
-#message{font-size:24px;font-weight:bold;min-height:35px;margin:15px}
-.small{font-size:16px;color:#666}
-.hidden{display:none}
+body{margin:0;font-family:Arial,sans-serif;background:#fff4f8;color:#493b61;text-align:center}
+header{background:linear-gradient(120deg,#ff9ac2,#b99bff);color:white;padding:18px}
+h1{margin:0;font-size:27px}
+header p{margin:7px 0 0}
+.app{max-width:850px;margin:auto;padding:12px}
+h2{font-size:20px}
+.samples{display:flex;gap:10px;overflow-x:auto;padding:8px}
+.sample{min-width:105px;border:3px solid white;border-radius:15px;background:white;padding:7px;font-size:35px;box-shadow:0 2px 6px #ddd}
+.sample:active{transform:scale(.94)}
+.sample span{display:block;font-size:13px;font-weight:bold}
+#canvasBox{background:white;border-radius:22px;padding:8px;box-shadow:0 4px 15px #e5cde0;margin:12px auto;max-width:580px}
+svg{width:100%;height:auto;display:block;touch-action:manipulation}
+svg .paint{fill:white;stroke:#403b4d;stroke-width:4;stroke-linejoin:round;stroke-linecap:round;cursor:pointer;transition:fill .2s}
+svg .paint:active{opacity:.7}
+svg .line{fill:none;stroke:#403b4d;stroke-width:4;stroke-linecap:round}
+.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;max-width:480px;margin:14px auto}
+.color{aspect-ratio:1;border-radius:50%;border:3px solid white;box-shadow:0 2px 5px #bbb}
+.color.selected{outline:4px solid #604c91;transform:scale(1.12)}
+.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:14px}
+button{border:0;border-radius:13px;padding:12px 16px;font-size:15px;font-weight:bold;background:#eee0ff;color:#493b61}
+button:active{transform:scale(.95)}
+#brush{width:180px;accent-color:#b17bff}
+#message{font-weight:bold;color:#a05cba;min-height:24px}
+.spark{position:fixed;pointer-events:none;font-size:25px;animation:pop .8s forwards;z-index:10}
+@keyframes pop{0%{transform:scale(.3) rotate(0);opacity:1}100%{transform:translateY(-90px) scale(1.5) rotate(100deg);opacity:0}}
+footer{padding:15px;color:#987c9e;font-size:12px}
 </style>
 </head>
 <body>
+
 <header>
-<h1>🌈 Kids Fun World</h1>
-<p>Play • Learn • Have Fun!</p>
+<h1>🎨 Kids Art Studio</h1>
+<p>Color Your Happy World! 🌈</p>
 </header>
-<main>
-<section id="home" class="card">
-<h2>🎮 Choose Your Game!</h2>
-<button class="gamebtn blue" onclick="startMath()">➕ Math Adventure</button>
-<button class="gamebtn pink" onclick="startAnimal()">🐯 Guess the Animal</button>
-<p class="small">Let's learn and have fun!</p>
-</section>
 
-<section id="game" class="card hidden">
-<h2 id="gameTitle">Game</h2>
-<p id="progress">Question 1 / 10</p>
-<div id="question" class="question"></div>
-<div id="answers" class="answers"></div>
-<div id="message"></div>
-<p>⭐ Score: <span id="score">0</span></p>
-<button class="green" onclick="backHome()">🏠 Home</button>
-</section>
+<div class="app">
+<h2>🌟 Choose Your Picture</h2>
+<div class="samples">
+<button class="sample" onclick="load('unicorn')">🦄<span>Unicorn</span></button>
+<button class="sample" onclick="load('butterfly')">🦋<span>Butterfly</span></button>
+<button class="sample" onclick="load('cat')">🐱<span>Cute Cat</span></button>
+<button class="sample" onclick="load('house')">🏡<span>Sweet Home</span></button>
+</div>
 
-<section id="finish" class="card hidden">
-<div class="big">🏆</div>
-<h2>Fantastic Job!</h2>
-<p id="finalScore" class="question"></p>
-<button class="green" onclick="backHome()">Play Again</button>
-</section>
-</main>
+<div id="canvasBox">
+<div id="drawing"></div>
+</div>
+
+<h2>🖍️ Pick Your Color</h2>
+<div class="palette" id="palette"></div>
+
+<div>
+<label>🖌️ Brush Size </label>
+<input id="brush" type="range" min="1" max="5" value="3">
+</div>
+
+<div class="controls">
+<button onclick="undo()">↩️ Undo</button>
+<button onclick="clearPic()">🧽 Reset</button>
+<button onclick="savePic()">💾 Save Art</button>
+<button onclick="soundToggle()" id="soundBtn">🔊 Sound ON</button>
+</div>
+
+<p id="message">Choose a color and tap any part of the picture!</p>
+</div>
+
+<footer>Made with ❤️ for Little Artists</footer>
 
 <script>
-let mode="",round=0,score=0,correct=0;
-const animals=[
-["🐶","Dog","Woof woof!"],
-["🐱","Cat","Meow!"],
-["🐮","Cow","Moo!"],
-["🦆","Duck","Quack quack!"],
-["🐸","Frog","Ribbit!"],
-["🦁","Lion","Roar!"],
-["🐘","Elephant","Trumpet!"],
-["🐵","Monkey","Ooh ooh!"],
-["🐑","Sheep","Baa baa!"],
-["🐔","Chicken","Cluck cluck!"],
-["🐴","Horse","Neigh!"],
-["🐷","Pig","Oink oink!"]
+const colors=[
+"#ff595e","#ff924c","#ffca3a","#c5e64b",
+"#52d681","#36c9c9","#42a5f5","#5967d9",
+"#a66bff","#e56bff","#ff85bd","#ffb6c1",
+"#9b7653","#777777","#222222","#ffffff"
 ];
-function speak(t){
-if("speechSynthesis" in window){
-speechSynthesis.cancel();
-let u=new SpeechSynthesisUtterance(t);
-u.rate=.85;speechSynthesis.speak(u);
-}}
-function show(id){
-["home","game","finish"].forEach(x=>document.getElementById(x).classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-}
-function startMath(){
-mode="math";round=0;score=0;show("game");
-document.getElementById("gameTitle").textContent="➕ Math Adventure";
-next();
-}
-function startAnimal(){
-mode="animal";round=0;score=0;show("game");
-document.getElementById("gameTitle").textContent="🐯 Guess the Animal";
-next();
-}
-function next(){
-if(round>=10){finish();return;}
-round++;
-document.getElementById("progress").textContent="Question "+round+" / 10";
-document.getElementById("score").textContent=score;
-document.getElementById("message").textContent="";
-if(mode==="math")mathQuestion();else animalQuestion();
-}
-function mathQuestion(){
-let a=Math.floor(Math.random()*10)+1;
-let b=Math.floor(Math.random()*10)+1;
-correct=a+b;
-document.getElementById("question").textContent=a+" + "+b+" = ?";
-let opts=new Set([correct]);
-while(opts.size<4)opts.add(Math.floor(Math.random()*20)+1);
-showAnswers([...opts].sort(()=>Math.random()-.5).map(n=>[n,n]));
-}
-function animalQuestion(){
-let chosen=Math.floor(Math.random()*animals.length);
-let animal=animals[chosen];
-correct=animal[1];
-document.getElementById("question").textContent=animal[0];
-speak(animal[2]);
-let opts=[animal];
-while(opts.length<4){
-let x=animals[Math.floor(Math.random()*animals.length)];
-if(!opts.some(a=>a[1]===x[1]))opts.push(x);
-}
-opts.sort(()=>Math.random()-.5);
-showAnswers(opts.map(a=>[a[1],a[1]]));
-}
-function showAnswers(opts){
-let box=document.getElementById("answers");
-box.innerHTML="";
-opts.forEach(([label,value])=>{
-let b=document.createElement("button");
-b.textContent=label;
-b.onclick=()=>answer(value);
-box.appendChild(b);
-});
-}
-function answer(value){
-let msg=document.getElementById("message");
-if(value===correct){
-score++;
-msg.textContent="🎉 Correct! Great job!";
-msg.style.color="green";
-speak("Great job!");
-}else{
-msg.textContent="😊 Good try! The answer is "+correct;
-msg.style.color="#d45b36";
-speak("Good try!");
-}
-document.getElementById("score").textContent=score;
-document.querySelectorAll("#answers button").forEach(b=>b.disabled=true);
-setTimeout(next,1300);
-}
-function finish(){
-show("finish");
-document.getElementById("finalScore").textContent="You got "+score+" out of 10 stars! ⭐";
-speak("Fantastic job!");
-}
-function backHome(){
-if("speechSynthesis" in window)speechSynthesis.cancel();
-show("home");
-}
-</script>
-  
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("Offline mode ready"))
-      .catch(error => console.log("Offline setup:", error));
-  });
-}
-</script>
 
+let selected="#ff595e";
+let history=[];
+let sound=true;
+let current="unicorn";
+
+const drawings={
+
+unicorn:`
+<svg viewBox="0 0 400 400">
+<path class="paint" d="M170 105 L200 20 L230 110 Z"/>
+<path class="paint" d="M125 130 Q80 70 55 100 L95 190 Z"/>
+<path class="paint" d="M260 130 Q320 65 340 110 L300 195 Z"/>
+<path class="paint" d="M115 145 Q90 230 150 280 Q200 325 260 280 Q315 225 285 145 Q200 80 115 145Z"/>
+<path class="paint" d="M120 120 Q65 110 65 180 Q35 220 80 245 Q100 200 145 185Z"/>
+<path class="paint" d="M280 120 Q340 105 340 175 Q375 220 330 245 Q310 195 270 185Z"/>
+<path class="paint" d="M155 280 L135 350 L175 350 L195 290Z"/>
+<path class="paint" d="M225 290 L240 350 L280 350 L255 280Z"/>
+<circle class="paint" cx="160" cy="190" r="9"/>
+<circle class="paint" cx="240" cy="190" r="9"/>
+<path class="line" d="M175 220 Q200 240 225 220"/>
+<path class="line" d="M120 80 Q100 50 130 40 M280 80 Q300 50 270 40"/>
+<path class="paint" d="M180 270 Q200 255 220 270 Q200 295 180 270Z"/>
+</svg>`,
+
+butterfly:`
+<svg viewBox="0 0 400 400">
+<path class="paint" d="M190 180 Q60 35 40 140 Q20 245 190 220Z"/>
+<path class="paint" d="M210 180 Q340 35 360 140 Q380 245 210 220Z"/>
+<path class="paint" d="M190 220 Q80 200 90 300 Q100 375 195 260Z"/>
+<path class="paint" d="M210 220 Q320 200 310 300 Q300 375 205 260Z"/>
+<path class="paint" d="M180 130 Q200 105 220 130 L220 290 Q200 320 180 290Z"/>
+<path class="line" d="M190 125 Q150 65 130 75 M210 125 Q250 65 270 75"/>
+<circle class="paint" cx="130" cy="150" r="27"/>
+<circle class="paint" cx="270" cy="150" r="27"/>
+<circle class="paint" cx="145" cy="270" r="20"/>
+<circle class="paint" cx="255" cy="270" r="20"/>
+</svg>`,
+
+cat:`
+<svg viewBox="0 0 400 400">
+<path class="paint" d="M100 140 L90 55 L165 110 Q200 90 235 110 L310 55 L300 150 Q345 220 300 290 Q250 350 150 320 Q70 285 100 140Z"/>
+<path class="paint" d="M135 300 Q100 350 135 365 L185 340 L215 340 L265 365 Q300 350 265 300Z"/>
+<circle class="paint" cx="150" cy="195" r="12"/>
+<circle class="paint" cx="250" cy="195" r="12"/>
+<path class="paint" d="M180 225 Q200 205 220 225 Q200 250 180 225Z"/>
+<path class="line" d="M200 245 Q180 270 160 245 M200 245 Q220 270 240 245"/>
+<path class="line" d="M90 220 L155 230 M90 250 L155 245 M310 220 L245 230 M310 250 L245 245"/>
+<path class="paint" d="M165 110 Q200 80 235 110 L200 155Z"/>
+</svg>`,
+
+house:`
+<svg viewBox="0 0 400 400">
+<path class="paint" d="M55 180 L200 50 L345 180 L325 200 L200 85 L75 200Z"/>
+<path class="paint" d="M85 180 L315 180 L315 350 L85 350Z"/>
+<path class="paint" d="M165 240 L235 240 L235 350 L165 350Z"/>
+<path class="paint" d="M105 205 L150 205 L150 250 L105 250Z"/>
+<path class="paint" d="M250 205 L295 205 L295 250 L250 250Z"/>
+<path class="paint" d="M180 105 L220 105 L220 145 L180 145Z"/>
+<circle class="paint" cx="220" cy="295" r="5"/>
+<path class="paint" d="M30 350 Q55 300 80 350Z"/>
+<path class="paint" d="M320 350 Q345 300 370 350Z"/>
+</svg>`
+};
+
+function load(name){
+current=name;
+history=[];
+document.getElementById("drawing").innerHTML=drawings[name];
+document.querySelectorAll(".paint").forEach(el=>{
+el.addEventListener("click",()=>paint(el));
+});
+document.getElementById("message").textContent="Let's make a beautiful picture! 🌈";
+}
+
+function paint(el){
+history.push({el:el,old:el.style.fill});
+el.style.fill=selected;
+el.style.transition="fill .3s";
+playSound();
+sparkle();
+document.getElementById("message").textContent="Beautiful! Great job! ✨";
+}
+
+function undo(){
+let item=history.pop();
+if(item){
+item.el.style.fill=item.old;
+playSound(280);
+}
+}
+
+function clearPic(){
+load(current);
+document.getElementById("message").textContent="Fresh new picture! 🎨";
+}
+
+function playSound(freq=550){
+if(!sound)return;
+try{
+let ctx=new (window.AudioContext||window.webkitAudioContext)();
+let osc=ctx.createOscillator();
+let gain=ctx.createGain();
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.frequency.value=freq;
+osc.type="sine";
+gain.gain.setValueAtTime(.12,ctx.currentTime);
+gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);
+osc.start();
+osc.stop(ctx.currentTime+.18);
+}catch(e){}
+}
+
+function sparkle(){
+let el=document.createElement("div");
+el.className="spark";
+el.textContent=["✨","⭐","💖","🌟"][Math.floor(Math.random()*4)];
+el.style.left=(20+Math.random()*60)+"%";
+el.style.top="45%";
+document.body.appendChild(el);
+setTimeout(()=>el.remove(),800);
+}
+
+function soundToggle(){
+sound=!sound;
+document.getElementById("soundBtn").textContent=sound?"🔊 Sound ON":"🔇 Sound OFF";
+}
+
+function savePic(){
+let svg=document.querySelector("#drawing svg");
+let clone=svg.cloneNode(true);
+clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
+clone.setAttribute("width","1000");
+clone.setAttribute("height","1000");
+let blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:"image/svg+xml"});
+let url=URL.createObjectURL(blob);
+let img=new Image();
+img.onload=()=>{
+let c=document.createElement("canvas");
+c.width=1000;c.height=1000;
+let ctx=c.getContext("2d");
+ctx.fillStyle="white";ctx.fillRect(0,0,1000,1000);
+ctx.drawImage(img,0,0,1000,1000);
+URL.revokeObjectURL(url);
+c.toBlob(b=>{
+let link=document.createElement("a");
+link.href=URL.createObjectURL(b);
+link.download="My-Kids-Art.png";
+link.click();
+setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+document.getElementById("message").textContent="Your artwork is saved! 💖";
+});
+};
+img.onerror=()=>URL.revokeObjectURL(url);
+img.src=url;
+}
+
+const palette=document.getElementById("palette");
+colors.forEach(color=>{
+let btn=document.createElement("button");
+btn.className="color";
+btn.style.background=color;
+btn.onclick=()=>{
+selected=color;
+document.querySelectorAll(".color").forEach(b=>b.classList.remove("selected"));
+btn.classList.add("selected");
+playSound(650);
+};
+palette.appendChild(btn);
+});
+palette.children[0].classList.add("selected");
+
+load("unicorn");
+</script>
 </body>
 </html>
